@@ -7,7 +7,7 @@
 
     <div class="min-h-screen bg-gray-50">
 
-        <!-- Encabezado -->
+        {{-- Encabezado --}}
         <header class="bg-white border-b border-gray-200">
             <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
 
@@ -42,7 +42,7 @@
             </div>
         </header>
 
-        <!-- Contenido principal -->
+        {{-- Contenido principal --}}
         <main class="max-w-7xl mx-auto px-6 py-10">
 
             <div class="mb-8">
@@ -55,16 +55,16 @@
                 </p>
             </div>
 
-            <!-- Módulos institucionales -->
+            {{-- Módulos institucionales --}}
             <section>
                 <h3 class="text-lg font-semibold text-gray-800 mb-5">
                     Gestión institucional
                 </h3>
 
-                
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
-                    @if (auth()->user()->role->nombre === 'Administrador' || auth()->user()->role->nombre === 'Personal administrativo')
+                    {{-- Servicio social y Voluntarios --}}
+                    @if (in_array(auth()->user()->role->nombre, ['Super Administrador', 'Administrador', 'Personal administrativo']))
 
                         <div class="bg-white rounded-xl border border-gray-200 p-6">
                             <h4 class="font-semibold text-gray-800 mb-2">
@@ -86,7 +86,8 @@
 
                     @endif
 
-                    @if (in_array(auth()->user()->role->nombre, ['Administrador', 'Personal administrativo', 'Consulta']))
+                    {{-- Comensales --}}
+                    @if (in_array(auth()->user()->role->nombre, ['Super Administrador', 'Administrador', 'Personal administrativo', 'Consulta']))
 
                         <div class="bg-white rounded-xl border border-gray-200 p-6">
                             <h4 class="font-semibold text-gray-800 mb-2">
@@ -99,7 +100,8 @@
 
                     @endif
 
-                    @if (auth()->user()->role->nombre === 'Administrador' || auth()->user()->role->nombre === 'Personal administrativo')
+                    {{-- Personal e Incidencias --}}
+                    @if (in_array(auth()->user()->role->nombre, ['Super Administrador', 'Administrador', 'Personal administrativo']))
 
                         <div class="bg-white rounded-xl border border-gray-200 p-6">
                             <h4 class="font-semibold text-gray-800 mb-2">
@@ -121,7 +123,8 @@
 
                     @endif
 
-                    @if (auth()->user()->role->nombre === 'Administrador')
+                    {{-- Usuarios --}}
+                    @if (in_array(auth()->user()->role->nombre, ['Super Administrador', 'Administrador']))
 
                         <div class="bg-white rounded-xl border border-gray-200 p-6">
                             <h4 class="font-semibold text-gray-800 mb-2">
@@ -140,7 +143,7 @@
 
         </main>
 
-        <!-- Pie de página -->
+        {{-- Pie de página --}}
         <footer class="text-center py-6 text-sm text-gray-500">
             Refettorio Mérida · Sistema de gestión institucional
         </footer>

@@ -13,6 +13,11 @@ class RoleSeeder extends Seeder
     public function run(): void
     {
         Role::updateOrCreate(
+            ['nombre' => 'Super Administrador'],
+            ['descripcion' => 'Control absoluto del sistema, incluyendo la administración de usuarios, roles, permisos y módulos institucionales.']
+        );
+
+        Role::updateOrCreate(
             ['nombre' => 'Administrador'],
             ['descripcion' => 'Acceso completo a la gestión y configuración del sistema.']
         );
