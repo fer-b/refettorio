@@ -65,21 +65,23 @@
                         id="email"
                         type="email"
                         name="email"
+                        aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                        aria-describedby="{{ $errors->has('email') ? 'email-error' : '' }}"
                         value="{{ old('email') }}"
                         required
                         autofocus
                         autocomplete="username"
                         placeholder="ejemplo@correo.com"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-3
+                        class="w-full rounded-lg border {{ $errors->has('email') ? 'border-red-500' : 'border-gray-300' }} px-4 py-3
                                text-gray-800 placeholder-gray-400
                                focus:border-refettorio focus:ring-2
                                focus:ring-refettorio/20 outline-none transition"
                     >
 
                     @error('email')
-                        <p class="text-sm text-red-600 mt-2">
-                            {{ $message }}
-                        </p>
+                      <p id="email-error" class="text-sm text-red-600 mt-2">
+                        {{ $message }}
+                      </p>
                     @enderror
                 </div>
 
@@ -96,10 +98,12 @@
                             id="password"
                             type="password"
                             name="password"
+                            aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
+                            aria-describedby="{{ $errors->has('password') ? 'password-error' : '' }}"
                             required
                             autocomplete="current-password"
                             placeholder="Ingresa tu contraseña"
-                            class="w-full rounded-lg border border-gray-300 px-4 py-3 pr-16
+                            class="w-full rounded-lg border {{ $errors->has('password') ? 'border-red-500' : 'border-gray-300' }} px-4 py-3 pr-16
                                   text-gray-800 placeholder-gray-400
                                   focus:border-refettorio focus:ring-2
                                   focus:ring-refettorio/20 outline-none transition"
@@ -118,9 +122,9 @@
                     </div>
 
                     @error('password')
-                        <p class="text-sm text-red-600 mt-2">
-                            {{ $message }}
-                        </p>
+                      <p id="password-error" class="text-sm text-red-600 mt-2">
+                        {{ $message }}
+                      </p>
                     @enderror
                 </div>
 
