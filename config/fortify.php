@@ -73,8 +73,7 @@ return [
     |
     */
 
-    'home' => '/home',
-
+    'home' => '/dashboard',
     /*
     |--------------------------------------------------------------------------
     | Fortify Routes Prefix / Subdomain
