@@ -24,7 +24,7 @@ class RoleSeeder extends Seeder
 
         Role::updateOrCreate(
             ['nombre' => 'Consulta'],
-            ['descripcion' => 'Acceso de solo lectura a la información y los reportes autorizados.']
+            ['descripcion' => 'Acceso a los módulos de consulta autorizados, incluyendo el registro de invitados y comensales.']
         );
     }
 }

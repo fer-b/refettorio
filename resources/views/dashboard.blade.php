@@ -61,63 +61,81 @@
                     Gestión institucional
                 </h3>
 
+                
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
-                    <div class="bg-white rounded-xl border border-gray-200 p-6">
-                        <h4 class="font-semibold text-gray-800 mb-2">
-                            Servicio social
-                        </h4>
-                        <p class="text-sm text-gray-500">
-                            Gestión de candidatos de servicio social.
-                        </p>
-                    </div>
+                    @if (auth()->user()->role->nombre === 'Administrador' || auth()->user()->role->nombre === 'Personal administrativo')
 
-                    <div class="bg-white rounded-xl border border-gray-200 p-6">
-                        <h4 class="font-semibold text-gray-800 mb-2">
-                            Voluntarios
-                        </h4>
-                        <p class="text-sm text-gray-500">
-                            Administración de voluntarios.
-                        </p>
-                    </div>
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <h4 class="font-semibold text-gray-800 mb-2">
+                                Servicio social
+                            </h4>
+                            <p class="text-sm text-gray-500">
+                                Gestión de candidatos de servicio social.
+                            </p>
+                        </div>
 
-                    <div class="bg-white rounded-xl border border-gray-200 p-6">
-                        <h4 class="font-semibold text-gray-800 mb-2">
-                            Comensales
-                        </h4>
-                        <p class="text-sm text-gray-500">
-                            Gestión de invitados y comensales.
-                        </p>
-                    </div>
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <h4 class="font-semibold text-gray-800 mb-2">
+                                Voluntarios
+                            </h4>
+                            <p class="text-sm text-gray-500">
+                                Administración de voluntarios.
+                            </p>
+                        </div>
 
-                    <div class="bg-white rounded-xl border border-gray-200 p-6">
-                        <h4 class="font-semibold text-gray-800 mb-2">
-                            Personal
-                        </h4>
-                        <p class="text-sm text-gray-500">
-                            Administración del personal institucional.
-                        </p>
-                    </div>
+                    @endif
 
-                    <div class="bg-white rounded-xl border border-gray-200 p-6">
-                        <h4 class="font-semibold text-gray-800 mb-2">
-                            Incidencias
-                        </h4>
-                        <p class="text-sm text-gray-500">
-                            Registro y seguimiento de incidencias.
-                        </p>
-                    </div>
+                    @if (in_array(auth()->user()->role->nombre, ['Administrador', 'Personal administrativo', 'Consulta']))
 
-                    <div class="bg-white rounded-xl border border-gray-200 p-6">
-                        <h4 class="font-semibold text-gray-800 mb-2">
-                            Usuarios
-                        </h4>
-                        <p class="text-sm text-gray-500">
-                            Gestión de cuentas y accesos al sistema.
-                        </p>
-                    </div>
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <h4 class="font-semibold text-gray-800 mb-2">
+                                Comensales
+                            </h4>
+                            <p class="text-sm text-gray-500">
+                                Registro de invitados y gestión de comensales.
+                            </p>
+                        </div>
+
+                    @endif
+
+                    @if (auth()->user()->role->nombre === 'Administrador' || auth()->user()->role->nombre === 'Personal administrativo')
+
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <h4 class="font-semibold text-gray-800 mb-2">
+                                Personal
+                            </h4>
+                            <p class="text-sm text-gray-500">
+                                Administración del personal institucional.
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <h4 class="font-semibold text-gray-800 mb-2">
+                                Incidencias
+                            </h4>
+                            <p class="text-sm text-gray-500">
+                                Registro y seguimiento de incidencias.
+                            </p>
+                        </div>
+
+                    @endif
+
+                    @if (auth()->user()->role->nombre === 'Administrador')
+
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <h4 class="font-semibold text-gray-800 mb-2">
+                                Usuarios
+                            </h4>
+                            <p class="text-sm text-gray-500">
+                                Gestión de cuentas y accesos al sistema.
+                            </p>
+                        </div>
+
+                    @endif
 
                 </div>
+
             </section>
 
         </main>
