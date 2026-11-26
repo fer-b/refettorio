@@ -13,10 +13,18 @@ class Role extends Model
     ];
 
     /**
-     * Usuarios que pertenecen a este rol.
+     * Usuarios que pertenecen actualmente a este rol.
      */
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    /**
+     * Historial de asignaciones de este rol.
+     */
+    public function userRoleHistories(): HasMany
+    {
+        return $this->hasMany(UserRoleHistory::class);
     }
 }

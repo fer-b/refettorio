@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -44,14 +45,49 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'fecha_inicio_vigencia' => 'date',
+            'fecha_fin_vigencia' => 'date',
+            'debe_cambiar_password' => 'boolean',
         ];
     }
 
     /**
-     * Rol asignado al usuario.
+     * Get the role assigned to the user.
      */
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
+    }
+
+    /**
+     * Get the role assignment histories of the user.
+     */
+    public function roleHistories(): HasMany
+    {
+        return $this->hasMany(UserRoleHistory::class);
+    }
+
+    /**
+     * Get the status and validity histories of the user.
+     */
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(UserStatusHistory::class);
+    }
+
+    /**
+     * Get the activities performed by the user.
+     */
+    public function activityLogs(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class);
+    }
+
+    /**
+     * Get the password reset histories of the user.
+     */
+    public function passwordResetHistories(): HasMany
+    {
+        return $this->hasMany(PasswordResetHistory::class);
     }
 }
