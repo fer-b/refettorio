@@ -14,22 +14,22 @@ class RoleSeeder extends Seeder
     {
         Role::updateOrCreate(
             ['nombre' => 'Super Administrador'],
-            ['descripcion' => 'Control absoluto del sistema, incluyendo la administración de usuarios, roles, permisos y módulos institucionales.']
+            ['descripcion' => 'Administración general del sistema y control de todas sus funciones y cuentas de usuario.']
         );
 
         Role::updateOrCreate(
             ['nombre' => 'Administrador'],
-            ['descripcion' => 'Acceso completo a la gestión y configuración del sistema.']
+            ['descripcion' => 'Administración de usuarios y acceso a las funciones de gestión institucional autorizadas.']
         );
 
         Role::updateOrCreate(
             ['nombre' => 'Personal administrativo'],
-            ['descripcion' => 'Acceso a los módulos de gestión institucional autorizados.']
+            ['descripcion' => 'Acceso a las funciones operativas y de gestión institucional autorizadas.']
         );
 
         Role::updateOrCreate(
             ['nombre' => 'Consulta'],
-            ['descripcion' => 'Acceso a los módulos de consulta autorizados, incluyendo el registro de invitados y comensales.']
+            ['descripcion' => 'Acceso a la consulta de información y a las funciones autorizadas, incluyendo el registro de invitados.']
         );
     }
 }
