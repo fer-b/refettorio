@@ -48,6 +48,7 @@ class User extends Authenticatable
             'fecha_inicio_vigencia' => 'date',
             'fecha_fin_vigencia' => 'date',
             'debe_cambiar_password' => 'boolean',
+            'password_temporal_expira_at' => 'datetime',
         ];
     }
 
