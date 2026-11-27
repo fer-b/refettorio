@@ -53,40 +53,40 @@
 
             <form method="POST" action="{{ route('login.store') }}" novalidate>
                 @csrf
-
-                <!-- Correo electrónico -->
+                <!-- Nombre de usuario -->
                 <div class="mb-5">
-                    <label for="email"
-                           class="block text-sm font-medium text-gray-700 mb-2">
-                        Correo electrónico
+                    <label for="username"
+                        class="block text-sm font-medium text-gray-700 mb-2">
+                        Nombre de usuario
                     </label>
 
                     <input
-                        id="email"
-                        type="email"
-                        name="email"
-                        aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
-                        aria-describedby="{{ $errors->has('email') ? 'email-error' : '' }}"
-                        value="{{ old('email') }}"
+                        id="username"
+                        type="text"
+                        name="username"
+                        aria-invalid="{{ $errors->has('username') ? 'true' : 'false' }}"
+                        aria-describedby="{{ $errors->has('username') ? 'username-error' : '' }}"
+                        value="{{ old('username') }}"
                         required
                         autofocus
                         autocomplete="username"
-                        placeholder="ejemplo@correo.com"
-                        class="w-full rounded-lg border {{ $errors->has('email') ? 'border-red-500' : 'border-gray-300' }} px-4 py-3
-                               text-gray-800 placeholder-gray-400
-                               focus:border-refettorio focus:ring-2
-                               focus:ring-refettorio/20 outline-none transition"
+                        placeholder="Ingresa tu nombre de usuario"
+                        class="w-full rounded-lg border {{ $errors->has('username') ? 'border-red-500' : 'border-gray-300' }} px-4 py-3
+                            text-gray-800 placeholder-gray-400
+                            focus:border-refettorio focus:ring-2
+                            focus:ring-refettorio/20 outline-none transition"
                     >
 
-                    @error('email')
-                      <p id="email-error" class="text-sm text-red-600 mt-2">
-                        {{ $message }}
-                      </p>
+                    @error('username')
+                        <p id="username-error" class="text-sm text-red-600 mt-2">
+                            {{ $message }}
+                        </p>
                     @enderror
                 </div>
 
+
                 <!-- Contraseña -->
-                
+
                 <div class="mb-5">
                     <label for="password"
                           class="block text-sm font-medium text-gray-700 mb-2">

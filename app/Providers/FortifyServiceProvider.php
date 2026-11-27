@@ -13,6 +13,8 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Fortify;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -35,6 +37,43 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
+        Fortify::authenticateUsing(function (Request $request) {
+        $user = User::where('username', $request->input('username'))->first();
+
+        if (! $user || ! Hash::check($request->input('password'), $user->password)) {
+            return null;
+        }
+
+        if ($user->estado !== 'Activa') {
+            return null;
+        }
+
+        if (
+            $user->fecha_inicio_vigencia &&
+            $user->fecha_inicio_vigencia->isAfter(today())
+        ) {
+            return null;
+        }
+
+        if (
+            $user->fecha_fin_vigencia &&
+            $user->fecha_fin_vigencia->isBefore(today())
+        ) {
+            return null;
+        }
+
+        if (
+            $user->debe_cambiar_password &&
+            (
+                ! $user->password_temporal_expira_at ||
+                $user->password_temporal_expira_at->isPast()
+            )
+        ) {
+            return null;
+        }
+
+        return $user;
+    });
 
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
