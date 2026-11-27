@@ -1,45 +1,42 @@
-
 <?php
 
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Rutas pÃºblicas
-|--------------------------------------------------------------------------
-*/
-
 Route::get('/', function () {
     return view('welcome');
 });
 
-/*
-|--------------------------------------------------------------------------
-| Rutas del sistema
-|--------------------------------------------------------------------------
-*/
-
 Route::middleware(['auth'])->group(function () {
 
-    // Dashboard: acceso para los cuatro roles.
-    Route::middleware([
-        'role:Super Administrador,Administrador,Personal administrativo,Consulta'
-    ])->group(function () {
+    // Cambio obligatorio de contraseña.
+    Route::get('/cambiar-password', function () {
+        if (! auth()->user()->debe_cambiar_password) {
+            return redirect()->route('dashboard');
+        }
 
-        Route::get('/dashboard', function () {
-            return view('dashboard');
-        })->name('dashboard');
+        return view('auth.change-password');
+    })->name('password.change');
 
-    });
+    // Rutas disponibles después de cambiar la contraseña.
+    Route::middleware(['password.changed'])->group(function () {
 
-    // GestiÃ³n de usuarios: exclusiva de Super Administrador y Administrador.
-    Route::middleware([
-        'role:Super Administrador,Administrador'
-    ])->group(function () {
+        // Dashboard: acceso para los cuatro roles.
+        Route::middleware([
+            'role:Super Administrador,Administrador,Personal administrativo,Consulta'
+        ])->group(function () {
+            Route::get('/dashboard', function () {
+                return view('dashboard');
+            })->name('dashboard');
+        });
 
-        Route::resource('users', UserController::class)
-            ->except(['show']);
+        // Gestión de usuarios: Super Administrador y Administrador.
+        Route::middleware([
+            'role:Super Administrador,Administrador'
+        ])->group(function () {
+            Route::resource('users', UserController::class)
+                ->except(['show']);
+        });
 
     });
 

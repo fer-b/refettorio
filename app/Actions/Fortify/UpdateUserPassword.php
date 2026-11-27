@@ -30,6 +30,8 @@ class UpdateUserPassword implements UpdatesUserPasswords
 
         $user->forceFill([
             'password' => Hash::make($input['password']),
+            'debe_cambiar_password' => false,
+            'password_temporal_expira_at' => null,
         ])->save();
     }
 }
