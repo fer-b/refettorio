@@ -127,7 +127,7 @@
                                         </span>
                                     </td>
 
-                                    
+
                                     <td class="whitespace-nowrap px-6 py-4 text-right text-sm">
 
                                         @can('update', $user)
@@ -138,34 +138,6 @@
                                                 Editar
                                             </a>
                                         @endcan
-
-                                        @can('delete', $user)
-                                            <form
-                                                method="POST"
-                                                action="{{ route('users.destroy', $user) }}"
-                                                class="inline-block ml-3"
-                                                onsubmit="return confirm('¿Estás seguro de eliminar esta cuenta?');"
-                                            >
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button
-                                                    type="submit"
-                                                    class="font-medium text-red-600 hover:text-red-800"
-                                                >
-                                                    Eliminar
-                                                </button>
-                                            </form>
-                                        @endcan
-
-                                        @cannot('update', $user)
-                                            @cannot('delete', $user)
-                                                <span class="text-xs text-gray-400">
-                                                    Sin acciones disponibles
-                                                </span>
-                                            @endcannot
-                                        @endcannot
-
                                     </td>
 
 

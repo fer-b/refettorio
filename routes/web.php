@@ -9,7 +9,7 @@ Route::get('/', function () {
 
 Route::middleware(['auth'])->group(function () {
 
-    // Cambio obligatorio de contraseña.
+    // Cambio obligatorio de contraseï¿½a.
     Route::get('/cambiar-password', function () {
         if (! auth()->user()->debe_cambiar_password) {
             return redirect()->route('dashboard');
@@ -18,7 +18,7 @@ Route::middleware(['auth'])->group(function () {
         return view('auth.change-password');
     })->name('password.change');
 
-    // Rutas disponibles después de cambiar la contraseña.
+    // Rutas disponibles despuï¿½s de cambiar la contraseï¿½a.
     Route::middleware(['password.changed'])->group(function () {
 
         // Dashboard: acceso para los cuatro roles.
@@ -30,12 +30,12 @@ Route::middleware(['auth'])->group(function () {
             })->name('dashboard');
         });
 
-        // Gestión de usuarios: Super Administrador y Administrador.
+        // Gestiï¿½n de usuarios: Super Administrador y Administrador.
         Route::middleware([
             'role:Super Administrador,Administrador'
         ])->group(function () {
             Route::resource('users', UserController::class)
-                ->except(['show']);
+                ->except(['show','destroy']);
         });
 
     });

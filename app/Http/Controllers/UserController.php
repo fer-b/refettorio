@@ -22,11 +22,14 @@ class UserController extends Controller
 
         // Administrador solamente puede consultar cuentas operativas.
         if (auth()->user()->role->nombre === 'Administrador') {
-            $query->whereHas('role', function ($roleQuery) {
-                $roleQuery->whereIn('nombre', [
-                    'Personal administrativo',
-                    'Consulta',
-                ]);
+            $query->where(function ($userQuery) {
+                $userQuery->where('id', auth()->id())
+                    ->orWhereHas('role', function ($roleQuery) {
+                        $roleQuery->whereIn('nombre', [
+                            'Personal administrativo',
+                            'Consulta',
+                        ]);
+                    });
             });
         }
 
@@ -151,19 +154,5 @@ class UserController extends Controller
         return redirect()
             ->route('users.index')
             ->with('success', 'Usuario actualizado correctamente.');
-    }
-
-    /**
-     * Eliminar una cuenta.
-     */
-    public function destroy(User $user)
-    {
-        Gate::authorize('delete', $user);
-
-        $user->delete();
-
-        return redirect()
-            ->route('users.index')
-            ->with('success', 'Usuario eliminado correctamente.');
     }
 }
