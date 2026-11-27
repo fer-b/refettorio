@@ -78,6 +78,32 @@
                         @enderror
                     </div>
 
+                    {{-- Nombre de usuario --}}
+                    <div class="mb-6">
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-2">
+                            Nombre de usuario
+                        </label>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            value="{{ old('username') }}"
+                            required
+                            maxlength="50"
+                            autocomplete="username"
+                            class="w-full rounded-lg border {{ $errors->has('username') ? 'border-red-500' : 'border-gray-300' }} px-4 py-3 focus:border-refettorio focus:outline-none focus:ring-1 focus:ring-refettorio"
+                        >
+
+                        @error('username')
+                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+
+                        <p class="mt-2 text-xs text-gray-500">
+                            Este nombre se utilizará para iniciar sesión en el sistema.
+                        </p>
+                    </div>
+
                     {{-- Correo electrónico --}}
                     <div class="mb-6">
                         <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
@@ -130,46 +156,60 @@
                         @enderror
                     </div>
 
-                    {{-- Contraseña --}}
+                    {{-- Fecha de inicio de vigencia --}}
+<div class="mb-6">
+    <label for="fecha_inicio_vigencia" class="block text-sm font-medium text-gray-700 mb-2">
+        Fecha de inicio de vigencia
+    </label>
+
+    <input
+        type="date"
+        id="fecha_inicio_vigencia"
+        name="fecha_inicio_vigencia"
+        value="{{ old('fecha_inicio_vigencia') }}"
+        required
+        class="w-full rounded-lg border {{ $errors->has('fecha_inicio_vigencia') ? 'border-red-500' : 'border-gray-300' }} px-4 py-3 focus:border-refettorio focus:outline-none focus:ring-1 focus:ring-refettorio"
+    >
+
+    @error('fecha_inicio_vigencia')
+        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+    @enderror
+</div>
+
+                    {{-- Fecha de fin de vigencia --}}
                     <div class="mb-6">
-                        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
-                            Contraseña
+                        <label for="fecha_fin_vigencia" class="block text-sm font-medium text-gray-700 mb-2">
+                            Fecha de fin de vigencia
                         </label>
 
                         <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            required
-                            minlength="8"
-                            autocomplete="new-password"
-                            class="w-full rounded-lg border {{ $errors->has('password') ? 'border-red-500' : 'border-gray-300' }} px-4 py-3 focus:border-refettorio focus:outline-none focus:ring-1 focus:ring-refettorio"
+                            type="date"
+                            id="fecha_fin_vigencia"
+                            name="fecha_fin_vigencia"
+                            value="{{ old('fecha_fin_vigencia') }}"
+                            class="w-full rounded-lg border {{ $errors->has('fecha_fin_vigencia') ? 'border-red-500' : 'border-gray-300' }} px-4 py-3 focus:border-refettorio focus:outline-none focus:ring-1 focus:ring-refettorio"
                         >
 
-                        @error('password')
+                        @error('fecha_fin_vigencia')
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
 
                         <p class="mt-2 text-xs text-gray-500">
-                            La contraseña debe tener al menos 8 caracteres.
+                            La fecha de fin es obligatoria para Personal administrativo y Consulta. Los Administradores pueden tener vigencia indefinida.
                         </p>
                     </div>
 
-                    {{-- Confirmar contraseña --}}
-                    <div class="mb-8">
-                        <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">
-                            Confirmar contraseña
-                        </label>
+                    {{-- Contraseña temporal --}}
+                    <div class="mb-8 rounded-lg border border-blue-200 bg-blue-50 p-4">
+                        <h3 class="text-sm font-semibold text-blue-800">
+                            Contraseña temporal
+                        </h3>
 
-                        <input
-                            type="password"
-                            id="password_confirmation"
-                            name="password_confirmation"
-                            required
-                            minlength="8"
-                            autocomplete="new-password"
-                            class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-refettorio focus:outline-none focus:ring-1 focus:ring-refettorio"
-                        >
+                        <p class="mt-2 text-sm text-blue-700">
+                            El sistema generará automáticamente una contraseña temporal al crear la cuenta.
+                            El usuario deberá cambiarla durante su primer inicio de sesión.
+                            La contraseña temporal tendrá una vigencia de 24 horas.
+                        </p>
                     </div>
 
                     {{-- Botones --}}

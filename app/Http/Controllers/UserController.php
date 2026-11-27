@@ -8,6 +8,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use App\Models\ActivityLog;
+use App\Models\UserRoleHistory;
+use App\Models\UserStatusHistory;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
@@ -62,41 +68,119 @@ class UserController extends Controller
      * Guardar una nueva cuenta.
      */
     public function store(Request $request)
-    {
-        Gate::authorize('create', User::class);
+{
+    Gate::authorize('create', User::class);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role_id' => ['required', 'exists:roles,id'],
+    $request->merge([
+        'username' => Str::lower(trim((string) $request->input('username'))),
+    ]);
+
+    $validated = $request->validate([
+        'name' => ['required', 'string', 'max:255'],
+        'username' => ['required', 'string', 'max:50', 'unique:users,username'],
+        'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+        'role_id' => ['required', 'exists:roles,id'],
+        'fecha_inicio_vigencia' => ['required', 'date'],
+        'fecha_fin_vigencia' => [
+            'nullable',
+            'date',
+            'after_or_equal:fecha_inicio_vigencia',
+        ],
+    ]);
+
+    $role = Role::findOrFail($validated['role_id']);
+
+    $actor = auth()->user();
+    $actorRole = $actor->role->nombre;
+
+    $allowedRoles = $actorRole === 'Super Administrador'
+        ? ['Administrador', 'Personal administrativo', 'Consulta']
+        : ['Personal administrativo', 'Consulta'];
+
+    abort_unless(
+        in_array($role->nombre, $allowedRoles, true),
+        403,
+        'No tienes permiso para asignar ese rol.'
+    );
+
+    if (
+        in_array($role->nombre, ['Personal administrativo', 'Consulta'], true)
+        && empty($validated['fecha_fin_vigencia'])
+    ) {
+        throw ValidationException::withMessages([
+            'fecha_fin_vigencia' => 'La fecha de fin de vigencia es obligatoria para este rol.',
         ]);
+    }
 
-        $role = Role::findOrFail($validated['role_id']);
+    do {
+        $temporaryPassword = Str::password(16);
+    } while (
+        ! preg_match('/[a-z]/', $temporaryPassword)
+        || ! preg_match('/[A-Z]/', $temporaryPassword)
+    );
+    $now = now();
 
-        $actorRole = auth()->user()->role->nombre;
-
-        $allowedRoles = $actorRole === 'Super Administrador'
-            ? ['Administrador', 'Personal administrativo', 'Consulta']
-            : ['Personal administrativo', 'Consulta'];
-
-        abort_unless(
-            in_array($role->nombre, $allowedRoles, true),
-            403,
-            'No tienes permiso para asignar ese rol.'
-        );
-
+    DB::transaction(function () use (
+        $validated,
+        $role,
+        $actor,
+        $temporaryPassword,
+        $now,
+        $request
+    ) {
         $user = new User();
+
         $user->name = $validated['name'];
+        $user->username = $validated['username'];
         $user->email = $validated['email'];
-        $user->password = Hash::make($validated['password']);
+        $user->password = Hash::make($temporaryPassword);
+        $user->estado = 'Activa';
+        $user->fecha_inicio_vigencia = $validated['fecha_inicio_vigencia'];
+        $user->fecha_fin_vigencia = $validated['fecha_fin_vigencia'] ?? null;
+        $user->debe_cambiar_password = true;
+        $user->password_temporal_expira_at = $now->copy()->addHours(24);
+
         $user->role()->associate($role);
         $user->save();
 
-        return redirect()
-            ->route('users.index')
-            ->with('success', 'Usuario creado correctamente.');
-    }
+        UserRoleHistory::create([
+            'user_id' => $user->id,
+            'role_id' => $role->id,
+            'realizado_por' => $actor->id,
+            'fecha_inicio' => $now,
+            'fecha_fin' => null,
+            'motivo' => 'Asignación inicial al crear la cuenta.',
+        ]);
+
+        UserStatusHistory::create([
+            'user_id' => $user->id,
+            'estado_anterior' => null,
+            'estado_nuevo' => 'Activa',
+            'motivo' => 'Estado inicial al crear la cuenta.',
+            'realizado_por' => $actor->id,
+            'fecha_hora' => $now,
+            'fecha_inicio_anterior' => null,
+            'fecha_fin_anterior' => null,
+            'fecha_inicio_nueva' => $validated['fecha_inicio_vigencia'],
+            'fecha_fin_nueva' => $validated['fecha_fin_vigencia'] ?? null,
+        ]);
+
+        ActivityLog::create([
+            'user_id' => $actor->id,
+            'accion' => 'crear_usuario',
+            'descripcion' => "Se creó la cuenta {$user->username} con el rol {$role->nombre}.",
+            'modulo' => 'Usuarios',
+            'resultado' => 'Exitoso',
+            'fecha_hora' => $now,
+            'ip_address' => $request->ip(),
+        ]);
+    });
+
+    return redirect()
+        ->route('users.index')
+        ->with('success', 'Usuario creado correctamente.')
+        ->with('temporary_password', $temporaryPassword);
+}
 
     /**
      * Mostrar el formulario de edición.

@@ -85,6 +85,11 @@ return [
     'uploaded' => 'No se pudo subir el archivo :attribute.',
     'url' => 'El campo :attribute debe ser una URL válida.',
     'uuid' => 'El campo :attribute debe ser un UUID válido.',
+    'password' => [
+        'mixed' => 'El campo :attribute debe contener al menos una letra mayúscula y una minúscula.',
+        'numbers' => 'El campo :attribute debe contener al menos un número.',
+        'symbols' => 'El campo :attribute debe contener al menos un carácter especial.',
+    ],
 
     /*
     |--------------------------------------------------------------------------

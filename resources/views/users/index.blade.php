@@ -62,6 +62,33 @@
 
             </div>
 
+            {{-- Contraseña temporal generada --}}
+            @if (session('temporary_password'))
+                <div class="mb-6 rounded-lg border border-blue-200 bg-blue-50 px-4 py-4">
+                    <h3 class="text-sm font-semibold text-blue-800">
+                        Cuenta creada correctamente
+                    </h3>
+
+                    <p class="mt-2 text-sm text-blue-700">
+                        Entrega esta contraseña temporal al usuario. Solo se mostrará esta vez.
+                    </p>
+
+                    <div class="mt-3 rounded-lg bg-white border border-blue-200 px-4 py-3">
+                        <p class="text-xs font-medium text-gray-500">
+                            Contraseña temporal
+                        </p>
+
+                        <p class="mt-1 font-mono text-lg font-semibold text-gray-900">
+                            {{ session('temporary_password') }}
+                        </p>
+                    </div>
+
+                    <p class="mt-2 text-xs text-blue-700">
+                        Tiene una vigencia de 24 horas y deberá cambiarse en el primer inicio de sesión.
+                    </p>
+                </div>
+            @endif
+
             {{-- Mensaje de confirmación --}}
             @if (session('success'))
                 <div class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
