@@ -20,7 +20,7 @@ class UserController extends Controller
     /**
      * Mostrar las cuentas autorizadas para el usuario actual.
      */
-    public function index()
+    public function index(Request $request)
     {
         Gate::authorize('viewAny', User::class);
 
@@ -39,9 +39,20 @@ class UserController extends Controller
             });
         }
 
+        // Buscar por nombre, nombre de usuario o correo electrónico.
+        $search = trim((string) $request->query('search', ''));
+
+        if ($search !== '') {
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('name', 'like', "%{$search}%")
+                    ->orWhere('username', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
         $users = $query->get();
 
-        return view('users.index', compact('users'));
+        return view('users.index', compact('users', 'search'));
     }
 
     /**
@@ -348,4 +359,62 @@ class UserController extends Controller
             ->with('success', 'Usuario actualizado correctamente.');
     }
 
+    /**
+     * Activar o inactivar una cuenta de usuario.
+     */
+    public function changeStatus(Request $request, User $user)
+    {
+        Gate::authorize('changeStatus', $user);
+
+        $newStatus = $user->estado === 'Activa'
+            ? 'Inactiva'
+            : 'Activa';
+
+        if (
+            $newStatus === 'Activa'
+            && $user->fecha_fin_vigencia
+            && $user->fecha_fin_vigencia->isBefore(today())
+        ) {
+            throw ValidationException::withMessages([
+                'estado' => 'No se puede activar una cuenta cuya vigencia ha terminado.',
+            ]);
+        }
+
+        $actor = auth()->user();
+        $now = now();
+
+        DB::transaction(function () use ($user, $newStatus, $actor, $now, $request) {
+            $oldStatus = $user->estado;
+
+            $user->estado = $newStatus;
+            $user->save();
+
+            UserStatusHistory::create([
+                'user_id' => $user->id,
+                'estado_anterior' => $oldStatus,
+                'estado_nuevo' => $newStatus,
+                'motivo' => 'Cambio de estado desde la gestión de usuarios.',
+                'realizado_por' => $actor->id,
+                'fecha_hora' => $now,
+                'fecha_inicio_anterior' => $user->fecha_inicio_vigencia,
+                'fecha_fin_anterior' => $user->fecha_fin_vigencia,
+                'fecha_inicio_nueva' => $user->fecha_inicio_vigencia,
+                'fecha_fin_nueva' => $user->fecha_fin_vigencia,
+            ]);
+
+            ActivityLog::create([
+                'user_id' => $actor->id,
+                'accion' => 'cambiar_estado_usuario',
+                'descripcion' => "Se cambió el estado de {$user->username} a {$newStatus}.",
+                'modulo' => 'Usuarios',
+                'resultado' => 'Exitoso',
+                'fecha_hora' => $now,
+                'ip_address' => $request->ip(),
+            ]);
+        });
+
+        return redirect()
+            ->route('users.index')
+            ->with('success', "La cuenta {$user->username} ahora está {$newStatus}.");
+    }
 }

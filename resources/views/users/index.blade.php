@@ -107,6 +107,35 @@
                 </div>
             @endif
 
+            {{-- Búsqueda de usuarios --}}
+            <form method="GET" action="{{ route('users.index') }}" class="mb-6">
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input
+                        type="search"
+                        name="search"
+                        value="{{ $search }}"
+                        placeholder="Buscar por nombre, usuario o correo electrónico..."
+                        class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:border-refettorio focus:outline-none focus:ring-1 focus:ring-refettorio"
+                    >
+
+                    <button
+                        type="submit"
+                        class="rounded-lg bg-refettorio px-6 py-3 text-sm font-semibold text-white hover:bg-refettorio-dark transition"
+                    >
+                        Buscar
+                    </button>
+
+                    @if ($search !== '')
+                        <a
+                            href="{{ route('users.index') }}"
+                            class="rounded-lg border border-gray-300 px-6 py-3 text-center text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+                        >
+                            Limpiar
+                        </a>
+                    @endif
+                </div>
+            </form>
+
             {{-- Tabla de usuarios --}}
             <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
 
@@ -121,11 +150,23 @@
                                 </th>
 
                                 <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                    Nombre de usuario
+                                </th>
+
+                                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                                     Correo electrónico
                                 </th>
 
                                 <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                                     Rol
+                                </th>
+
+                                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                    Estado
+                                </th>
+
+                                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                    Vigencia
                                 </th>
 
                                 <th class="px-6 py-4 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
@@ -145,6 +186,10 @@
                                     </td>
 
                                     <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600">
+                                        {{ $user->username }}
+                                    </td>
+
+                                    <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600">
                                         {{ $user->email }}
                                     </td>
 
@@ -152,6 +197,16 @@
                                         <span class="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
                                             {{ $user->role->nombre }}
                                         </span>
+                                    </td>
+
+                                    <td class="whitespace-nowrap px-6 py-4 text-sm">
+                                        {{ $user->estado }}
+                                    </td>
+
+                                    <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600">
+                                        {{ $user->fecha_inicio_vigencia?->format('d/m/Y') ?? 'Sin definir' }}
+                                        -
+                                        {{ $user->fecha_fin_vigencia?->format('d/m/Y') ?? 'Indefinida' }}
                                     </td>
 
 
@@ -165,6 +220,25 @@
                                                 Editar
                                             </a>
                                         @endcan
+
+                                        @can('changeStatus', $user)
+                                            <form
+                                                method="POST"
+                                                action="{{ route('users.status', $user) }}"
+                                                class="inline-block ml-3"
+                                            >
+                                                @csrf
+                                                @method('PATCH')
+
+                                                <button
+                                                    type="submit"
+                                                    class="font-medium {{ $user->estado === 'Activa' ? 'text-red-600 hover:text-red-800' : 'text-green-600 hover:text-green-800' }}"
+                                                    onclick="return confirm('¿Deseas {{ $user->estado === 'Activa' ? 'inactivar' : 'activar' }} esta cuenta?')"
+                                                >
+                                                    {{ $user->estado === 'Activa' ? 'Inactivar' : 'Activar' }}
+                                                </button>
+                                            </form>
+                                        @endcan
                                     </td>
 
 
@@ -173,7 +247,7 @@
                             @empty
 
                                 <tr>
-                                    <td colspan="4" class="px-6 py-10 text-center text-sm text-gray-500">
+                                    <td colspan="7" class="px-6 py-10 text-center text-sm text-gray-500">
                                         No hay usuarios registrados.
                                     </td>
                                 </tr>

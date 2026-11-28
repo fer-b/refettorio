@@ -36,6 +36,8 @@ Route::middleware(['auth'])->group(function () {
         ])->group(function () {
             Route::resource('users', UserController::class)
                 ->except(['show','destroy']);
+            Route::patch('/users/{user}/status', [UserController::class, 'changeStatus'])
+                ->name('users.status');
         });
 
     });

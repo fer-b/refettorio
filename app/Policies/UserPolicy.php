@@ -86,35 +86,35 @@ class UserPolicy
     }
 
     /**
-     * Determinar si puede eliminar una cuenta.
+     * Determinar si puede cambiar el estado de una cuenta.
      */
-    // public function delete(User $user, User $target): bool
-    // {
-    //     // Nadie puede eliminar al Super Administrador.
-    //     if ($target->role->nombre === 'Super Administrador') {
-    //         return false;
-    //     }
+    public function changeStatus(User $user, User $target): bool
+    {
+        // Nadie puede cambiar el estado del Super Administrador.
+        if ($target->role->nombre === 'Super Administrador') {
+            return false;
+        }
 
-    //     // Nadie puede eliminar su propia cuenta.
-    //     if ($user->is($target)) {
-    //         return false;
-    //     }
+        // Nadie puede cambiar su propio estado.
+        if ($user->is($target)) {
+            return false;
+        }
 
-    //     // El Super Administrador puede eliminar las demás cuentas.
-    //     if ($user->role->nombre === 'Super Administrador') {
-    //         return true;
-    //     }
+        // El Super Administrador puede cambiar las demás cuentas.
+        if ($user->role->nombre === 'Super Administrador') {
+            return true;
+        }
 
-    //     // El Administrador solo puede eliminar roles operativos.
-    //     if ($user->role->nombre === 'Administrador') {
-    //         return in_array($target->role->nombre, [
-    //             'Personal administrativo',
-    //             'Consulta',
-    //         ], true);
-    //     }
+        // El Administrador solo puede cambiar cuentas operativas.
+        if ($user->role->nombre === 'Administrador') {
+            return in_array($target->role->nombre, [
+                'Personal administrativo',
+                'Consulta',
+            ], true);
+        }
 
-    //     return false;
-    // }
+        return false;
+    }
 
     /**
      * Determinar si puede asignar un rol a otra cuenta.
