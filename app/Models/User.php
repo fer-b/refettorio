@@ -94,4 +94,22 @@ class User extends Authenticatable
     {
         return $this->hasMany(PasswordResetHistory::class);
     }
+
+
+    /**
+     * Get the individual volunteers registered by the user.
+     */
+    public function volunteers(): HasMany
+    {
+        return $this->hasMany(Volunteer::class, 'registrado_por');
+    }
+
+    /**
+     * Get the volunteer organizations registered by the user.
+     */
+    public function volunteerOrganizations(): HasMany
+    {
+        return $this->hasMany(VolunteerOrganization::class, 'registrado_por');
+    }
+
 }
