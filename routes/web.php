@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\VolunteerController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -40,6 +41,21 @@ Route::middleware(['auth'])->group(function () {
                 ->name('users.status');
             Route::patch('/users/{user}/reset-password', [UserController::class, 'resetPassword'])
                 ->name('users.reset-password');
+        });
+        
+        // Gestión de voluntarios: Super administrador, administrador y personal administrativo.
+        Route::middleware(['role:Super Administrador,Administrador,Personal administrativo'])->group(function () {
+            Route::get('/volunteers', [VolunteerController::class, 'index'])
+                ->name('volunteers.index');
+
+            Route::post('/volunteers/individuals', [VolunteerController::class, 'storeIndividuals'])
+                ->name('volunteers.individuals.store');
+
+            Route::post('/volunteers/organizations', [VolunteerController::class, 'storeOrganization'])
+                ->name('volunteers.organizations.store');
+
+            Route::get('/volunteers/history', [VolunteerController::class, 'history'])
+                ->name('volunteers.history');
         });
 
     });

@@ -63,7 +63,8 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
-                    {{-- Servicio social y Voluntarios --}}
+                    
+                    {{-- Servicio social --}}
                     @if (in_array(auth()->user()->role->nombre, ['Super Administrador', 'Administrador', 'Personal administrativo']))
 
                         <div class="bg-white rounded-xl border border-gray-200 p-6">
@@ -75,14 +76,20 @@
                             </p>
                         </div>
 
-                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                    @endif
+
+                    {{-- Voluntarios --}}
+                    @if (in_array(auth()->user()->role->nombre, ['Super Administrador', 'Administrador', 'Personal administrativo']))
+
+                        <a href="{{ route('volunteers.index') }}"
+                        class="block bg-white rounded-xl border border-gray-200 p-6 transition hover:border-indigo-300 hover:shadow-sm">
                             <h4 class="font-semibold text-gray-800 mb-2">
                                 Voluntarios
                             </h4>
                             <p class="text-sm text-gray-500">
-                                Administración de voluntarios.
+                                Registro diario e historial de voluntarios.
                             </p>
-                        </div>
+                        </a>
 
                     @endif
 
