@@ -158,4 +158,35 @@ class UserPolicy
 
         return false;
     }
+
+        /**
+     * Determinar si puede restablecer la contraseña de una cuenta.
+     */
+    public function resetPassword(User $user, User $target): bool
+    {
+        // Nadie puede restablecer la contraseña del Super Administrador.
+        if ($target->role->nombre === 'Super Administrador') {
+            return false;
+        }
+
+        // Nadie puede restablecer su propia contraseña desde la gestión de usuarios.
+        if ($user->is($target)) {
+            return false;
+        }
+
+        // El Super Administrador puede restablecer las demás cuentas.
+        if ($user->role->nombre === 'Super Administrador') {
+            return true;
+        }
+
+        // El Administrador solo puede restablecer cuentas operativas.
+        if ($user->role->nombre === 'Administrador') {
+            return in_array($target->role->nombre, [
+                'Personal administrativo',
+                'Consulta',
+            ], true);
+        }
+
+        return false;
+    }
 }

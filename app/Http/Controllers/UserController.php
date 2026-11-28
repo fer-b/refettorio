@@ -14,6 +14,7 @@ use App\Models\ActivityLog;
 use App\Models\UserRoleHistory;
 use App\Models\UserStatusHistory;
 use Illuminate\Validation\ValidationException;
+use App\Models\PasswordResetHistory;
 
 class UserController extends Controller
 {
@@ -416,5 +417,59 @@ class UserController extends Controller
         return redirect()
             ->route('users.index')
             ->with('success', "La cuenta {$user->username} ahora está {$newStatus}.");
+    }
+
+        /**
+     * Restablecer la contraseña de una cuenta de usuario.
+     */
+    public function resetPassword(Request $request, User $user)
+    {
+        Gate::authorize('resetPassword', $user);
+
+        do {
+            $temporaryPassword = Str::password(16);
+        } while (
+            ! preg_match('/[a-z]/', $temporaryPassword)
+            || ! preg_match('/[A-Z]/', $temporaryPassword)
+        );
+
+        $actor = auth()->user();
+        $now = now();
+
+        DB::transaction(function () use (
+            $user,
+            $actor,
+            $now,
+            $temporaryPassword,
+            $request
+        ) {
+            $user->password = Hash::make($temporaryPassword);
+            $user->debe_cambiar_password = true;
+            $user->password_temporal_expira_at = $now->copy()->addHours(24);
+            $user->save();
+
+            PasswordResetHistory::create([
+                'user_id' => $user->id,
+                'realizado_por' => $actor->id,
+                'fecha_hora' => $now,
+                'resultado' => 'Exitoso',
+                'contraseña_temporal_generada' => true,
+            ]);
+
+            ActivityLog::create([
+                'user_id' => $actor->id,
+                'accion' => 'restablecer_password_usuario',
+                'descripcion' => "Se restableció la contraseña de {$user->username}.",
+                'modulo' => 'Usuarios',
+                'resultado' => 'Exitoso',
+                'fecha_hora' => $now,
+                'ip_address' => $request->ip(),
+            ]);
+        });
+
+        return redirect()
+            ->route('users.index')
+            ->with('success', "Se restableció la contraseña de {$user->username}.")
+            ->with('temporary_password', $temporaryPassword);
     }
 }

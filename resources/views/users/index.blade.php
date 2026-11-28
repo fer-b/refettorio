@@ -225,6 +225,25 @@
                                             </a>
                                         @endcan
 
+                                        @can('resetPassword', $user)
+                                            <form
+                                                method="POST"
+                                                action="{{ route('users.reset-password', $user) }}"
+                                                class="inline-block ml-3"
+                                            >
+                                                @csrf
+                                                @method('PATCH')
+
+                                                <button
+                                                    type="submit"
+                                                    class="font-medium text-amber-600 hover:text-amber-800"
+                                                    onclick="return confirm('¿Deseas restablecer la contraseña de esta cuenta?')"
+                                                >
+                                                    Restablecer contraseña
+                                                </button>
+                                            </form>
+                                        @endcan
+
                                         @can('changeStatus', $user)
                                             <form
                                                 method="POST"

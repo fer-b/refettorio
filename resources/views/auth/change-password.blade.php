@@ -1,17 +1,17 @@
 @extends('layouts.app')
 
-@section('title', 'Cambiar contraseña | Refettorio')
+@section('title', 'Cambiar contraseÃ±a | Refettorio')
 
 @section('content')
 <div class="flex min-h-screen items-center justify-center px-4 py-10">
     <div class="w-full max-w-md rounded-xl bg-white p-8 shadow-sm">
 
         <h1 class="mb-2 text-2xl font-semibold text-gray-800">
-            Cambiar contraseña
+            Cambiar contraseÃ±a
         </h1>
 
         <p class="mb-6 text-sm text-gray-600">
-            Para continuar utilizando Refettorio, debes establecer una nueva contraseña.
+            Para continuar utilizando Refettorio, debes establecer una nueva contraseÃ±a.
         </p>
 
         <form method="POST" action="{{ route('user-password.update') }}" class="space-y-5">
@@ -20,7 +20,7 @@
 
             <div>
                 <label for="current_password" class="mb-1 block text-sm font-medium text-gray-700">
-                    Contraseña temporal actual
+                    ContraseÃ±a temporal actual
                 </label>
                 <input
                     id="current_password"
@@ -38,7 +38,7 @@
 
             <div>
                 <label for="password" class="mb-1 block text-sm font-medium text-gray-700">
-                    Nueva contraseña
+                    Nueva contraseÃ±a
                 </label>
                 <input
                     id="password"
@@ -55,7 +55,7 @@
 
             <div>
                 <label for="password_confirmation" class="mb-1 block text-sm font-medium text-gray-700">
-                    Confirmar nueva contraseña
+                    Confirmar nueva contraseÃ±a
                 </label>
                 <input
                     id="password_confirmation"
@@ -71,7 +71,7 @@
                 type="submit"
                 class="w-full rounded-lg bg-gray-800 px-4 py-2.5 font-medium text-white hover:bg-gray-700"
             >
-                Guardar nueva contraseña
+                Guardar nueva contraseÃ±a
             </button>
         </form>
 
