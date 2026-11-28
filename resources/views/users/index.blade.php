@@ -200,7 +200,11 @@
                                     </td>
 
                                     <td class="whitespace-nowrap px-6 py-4 text-sm">
-                                        {{ $user->estado }}
+                                        @if ($user->fecha_fin_vigencia && $user->fecha_fin_vigencia->isBefore(today()))
+                                            <span class="font-semibold text-orange-600">Vencida</span>
+                                        @else
+                                            {{ $user->estado }}
+                                        @endif
                                     </td>
 
                                     <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600">
