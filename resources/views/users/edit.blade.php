@@ -79,6 +79,28 @@
                         @enderror
                     </div>
 
+                    {{-- Nombre de usuario --}}
+                    <div class="mb-6">
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-2">
+                            Nombre de usuario
+                        </label>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            value="{{ old('username', $user->username) }}"
+                            required
+                            maxlength="50"
+                            autocomplete="username"
+                            class="w-full rounded-lg border {{ $errors->has('username') ? 'border-red-500' : 'border-gray-300' }} px-4 py-3 focus:border-refettorio focus:outline-none focus:ring-1 focus:ring-refettorio"
+                        >
+
+                        @error('username')
+                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     {{-- Correo electrónico --}}
                     <div class="mb-6">
                         <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
@@ -131,45 +153,44 @@
                         @enderror
                     </div>
 
-                    {{-- Nueva contraseña --}}
+                    {{-- Vigencia de la cuenta --}}
                     <div class="mb-6">
-                        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
-                            Nueva contraseña
+                        <label for="fecha_inicio_vigencia" class="block text-sm font-medium text-gray-700 mb-2">
+                            Fecha de inicio de vigencia
                         </label>
 
                         <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            minlength="8"
-                            autocomplete="new-password"
-                            class="w-full rounded-lg border {{ $errors->has('password') ? 'border-red-500' : 'border-gray-300' }} px-4 py-3 focus:border-refettorio focus:outline-none focus:ring-1 focus:ring-refettorio"
+                            type="date"
+                            id="fecha_inicio_vigencia"
+                            name="fecha_inicio_vigencia"
+                            value="{{ old('fecha_inicio_vigencia', $user->fecha_inicio_vigencia?->format('Y-m-d')) }}"
+                            required
+                            class="w-full rounded-lg border {{ $errors->has('fecha_inicio_vigencia') ? 'border-red-500' : 'border-gray-300' }} px-4 py-3"
                         >
 
-                        @error('password')
+                        @error('fecha_inicio_vigencia')
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
-
-                        <p class="mt-2 text-xs text-gray-500">
-                            Deja este campo vacío si deseas conservar la contraseña actual.
-                        </p>
                     </div>
 
-                    {{-- Confirmar contraseña --}}
                     <div class="mb-8">
-                        <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">
-                            Confirmar nueva contraseña
+                        <label for="fecha_fin_vigencia" class="block text-sm font-medium text-gray-700 mb-2">
+                            Fecha de fin de vigencia
                         </label>
 
                         <input
-                            type="password"
-                            id="password_confirmation"
-                            name="password_confirmation"
-                            minlength="8"
-                            autocomplete="new-password"
-                            class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-refettorio focus:outline-none focus:ring-1 focus:ring-refettorio"
+                            type="date"
+                            id="fecha_fin_vigencia"
+                            name="fecha_fin_vigencia"
+                            value="{{ old('fecha_fin_vigencia', $user->fecha_fin_vigencia?->format('Y-m-d')) }}"
+                            class="w-full rounded-lg border {{ $errors->has('fecha_fin_vigencia') ? 'border-red-500' : 'border-gray-300' }} px-4 py-3"
                         >
+
+                        @error('fecha_fin_vigencia')
+                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
+
 
                     {{-- Botones --}}
                     <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">

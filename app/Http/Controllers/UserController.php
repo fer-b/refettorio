@@ -209,8 +209,18 @@ class UserController extends Controller
     {
         Gate::authorize('update', $user);
 
+        $request->merge([
+            'username' => Str::lower(trim((string) $request->input('username'))),
+        ]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'username' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('users', 'username')->ignore($user->id),
+            ],
             'email' => [
                 'required',
                 'email',
@@ -218,25 +228,124 @@ class UserController extends Controller
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
             'role_id' => ['required', 'exists:roles,id'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'fecha_inicio_vigencia' => ['required', 'date'],
+            'fecha_fin_vigencia' => [
+                'nullable',
+                'date',
+                'after_or_equal:fecha_inicio_vigencia',
+            ],
         ]);
 
         $role = Role::findOrFail($validated['role_id']);
 
-        Gate::authorize('assignRole', [$user, $role->nombre]);
+        $roleChanged = (int) $user->role_id !== (int) $role->id;
 
-        $user->name = $validated['name'];
-        $user->email = $validated['email'];
-
-        if (! empty($validated['password'])) {
-            $user->password = Hash::make($validated['password']);
+        if ($roleChanged) {
+            Gate::authorize('assignRole', [$user, $role->nombre]);
         }
 
-        $user->role()->associate($role);
-        $user->save();
+        if (
+            in_array($role->nombre, [
+                'Personal administrativo',
+                'Consulta',
+            ], true)
+            && empty($validated['fecha_fin_vigencia'])
+        ) {
+            throw ValidationException::withMessages([
+                'fecha_fin_vigencia' => 'La fecha de fin de vigencia es obligatoria para este rol.',
+            ]);
+        }
+
+        $oldStartDate = $user->fecha_inicio_vigencia?->format('Y-m-d');
+        $oldEndDate = $user->fecha_fin_vigencia?->format('Y-m-d');
+
+        $newStartDate = $validated['fecha_inicio_vigencia'];
+        $newEndDate = $validated['fecha_fin_vigencia'] ?? null;
+
+        $validityChanged =
+            $oldStartDate !== $newStartDate
+            || $oldEndDate !== $newEndDate;
+
+        $actor = auth()->user();
+        $now = now();
+
+        DB::transaction(function () use (
+            $user,
+            $validated,
+            $role,
+            $roleChanged,
+            $validityChanged,
+            $oldStartDate,
+            $oldEndDate,
+            $newStartDate,
+            $newEndDate,
+            $actor,
+            $now,
+            $request
+        ) {
+            $user->name = $validated['name'];
+            $user->username = $validated['username'];
+            $user->email = $validated['email'];
+            $user->fecha_inicio_vigencia = $newStartDate;
+            $user->fecha_fin_vigencia = $newEndDate;
+
+            if ($roleChanged) {
+                $user->role()->associate($role);
+            }
+
+            $user->save();
+
+            if ($roleChanged) {
+                $currentHistory = UserRoleHistory::where('user_id', $user->id)
+                    ->whereNull('fecha_fin')
+                    ->latest('fecha_inicio')
+                    ->first();
+
+                if ($currentHistory) {
+                    $currentHistory->update([
+                        'fecha_fin' => $now,
+                    ]);
+                }
+
+                UserRoleHistory::create([
+                    'user_id' => $user->id,
+                    'role_id' => $role->id,
+                    'realizado_por' => $actor->id,
+                    'fecha_inicio' => $now,
+                    'fecha_fin' => null,
+                    'motivo' => 'Cambio de rol desde la gestión de usuarios.',
+                ]);
+            }
+
+            if ($validityChanged) {
+                UserStatusHistory::create([
+                    'user_id' => $user->id,
+                    'estado_anterior' => $user->estado,
+                    'estado_nuevo' => $user->estado,
+                    'motivo' => 'Modificación de la vigencia de la cuenta.',
+                    'realizado_por' => $actor->id,
+                    'fecha_hora' => $now,
+                    'fecha_inicio_anterior' => $oldStartDate,
+                    'fecha_fin_anterior' => $oldEndDate,
+                    'fecha_inicio_nueva' => $newStartDate,
+                    'fecha_fin_nueva' => $newEndDate,
+                ]);
+            }
+
+            ActivityLog::create([
+                'user_id' => $actor->id,
+                'accion' => 'actualizar_usuario',
+                'descripcion' => "Se actualizó la cuenta {$user->username}.",
+                'modulo' => 'Usuarios',
+                'resultado' => 'Exitoso',
+                'fecha_hora' => $now,
+                'ip_address' => $request->ip(),
+            ]);
+        });
 
         return redirect()
             ->route('users.index')
             ->with('success', 'Usuario actualizado correctamente.');
     }
+
 }
