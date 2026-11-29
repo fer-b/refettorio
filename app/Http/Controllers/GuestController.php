@@ -386,6 +386,20 @@ class GuestController extends Controller
                 'reason' => $validated['reason'] ?? null,
             ]);
 
+            $cycle = $attendance->cycle;
+
+            $validAttendances = $cycle->attendances()
+                ->where('status', 'valid')
+                ->count();
+
+            if ($cycle->status === 'in_pause' && $validAttendances < 90) {
+                $cycle->update([
+                    'status' => 'active',
+                    'completed_at' => null,
+                    'pause_ends_at' => null,
+                ]);
+            }
+
             return back()->with('success', 'La asistencia fue cancelada correctamente.');
         });
     }
@@ -411,6 +425,16 @@ class GuestController extends Controller
 
             if ($oldAttendedAt->equalTo($newAttendedAt)) {
                 return back()->with('error', 'No se realizaron cambios en la fecha u hora.');
+            }
+
+            $duplicateAttendance = $attendance->guest->attendances()
+                ->where('id', '!=', $attendance->id)
+                ->where('status', 'valid')
+                ->whereDate('attended_at', $newAttendedAt->toDateString())
+                ->exists();
+
+            if ($duplicateAttendance) {
+                return back()->with('error', 'El invitado ya tiene una asistencia válida en esa fecha.');
             }
 
             $attendance->update([
