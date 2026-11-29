@@ -124,6 +124,7 @@
         </div>
     </div>
 
+    
     <div class="mb-6 rounded-xl border border-gray-200 bg-white p-6">
         <h2 class="mb-4 text-lg font-semibold text-gray-800">
             Relaciones familiares
@@ -133,23 +134,214 @@
             <p class="mb-2 text-sm text-gray-700">
                 {{ $relationship->relatedGuest->first_names ?? '' }}
                 {{ $relationship->relatedGuest->paternal_surname ?? '' }}
-                — {{ $relationship->kinshipType->name }}
+                — {{ $relationship->kinshipType->name ?? '' }}
             </p>
         @empty
-            <p class="text-sm text-gray-500">
-                No hay relaciones familiares registradas.
-            </p>
+            @if ($guest->relatedRelationships->isEmpty())
+                <p class="text-sm text-gray-500">
+                    No hay relaciones familiares registradas.
+                </p>
+            @endif
         @endforelse
+
+        @foreach ($guest->relatedRelationships as $relationship)
+            <p class="mb-2 text-sm text-gray-700">
+                {{ $relationship->guest->first_names ?? '' }}
+                {{ $relationship->guest->paternal_surname ?? '' }}
+                — {{ $relationship->kinshipType->name ?? '' }}
+            </p>
+        @endforeach
+
+        <div class="mt-6 border-t border-gray-200 pt-5">
+            <h3 class="mb-4 font-semibold text-gray-800">
+                Agregar familiar
+            </h3>
+
+            <form method="POST" action="{{ route('guests.relationships.store', $guest) }}"
+                class="space-y-4">
+                @csrf
+
+                <div>
+                    <label for="related_guest_id" class="block text-sm font-medium text-gray-700">
+                        Invitado relacionado
+                    </label>
+
+                    <select name="related_guest_id" id="related_guest_id" required
+                        class="mt-1 w-full rounded-md border-gray-300 shadow-sm">
+                        <option value="">Selecciona un invitado</option>
+
+                        @foreach ($guests as $relatedGuest)
+                            <option value="{{ $relatedGuest->id }}"
+                                @selected(old('related_guest_id') == $relatedGuest->id)>
+                                {{ $relatedGuest->paternal_surname }}
+                                {{ $relatedGuest->maternal_surname }}
+                                {{ $relatedGuest->first_names }}
+                                ({{ $relatedGuest->guest_code }})
+                            </option>
+                        @endforeach
+                    </select>
+
+                    @error('related_guest_id')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="kinship_type_id" class="block text-sm font-medium text-gray-700">
+                        Parentesco
+                    </label>
+
+                    <select name="kinship_type_id" id="kinship_type_id" required
+                        class="mt-1 w-full rounded-md border-gray-300 shadow-sm">
+                        <option value="">Selecciona un parentesco</option>
+
+                        @foreach ($kinshipTypes as $kinshipType)
+                            <option value="{{ $kinshipType->id }}"
+                                @selected(old('kinship_type_id') == $kinshipType->id)>
+                                {{ $kinshipType->name }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    @error('kinship_type_id')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <button type="submit"
+                    class="rounded-md bg-refettorio px-4 py-2 text-white hover:underline cursor-pointer">
+                    Registrar relación
+                </button>
+            </form>
+        </div>
     </div>
 
-    <div class="mb-6 rounded-xl border border-gray-200 bg-white p-6">
-        <h2 class="mb-4 text-lg font-semibold text-gray-800">
-            Historial de asistencias
-        </h2>
 
-        <p class="text-sm text-gray-500">
-            {{ $guest->attendances->count() }} registros de asistencia.
-        </p>
+    <div class="mb-6 rounded-xl border border-gray-200 bg-white p-6">
+        <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-gray-800">
+                Historial de asistencias
+            </h2>
+
+            <form action="{{ route('guests.attendances.store', $guest) }}" method="POST">
+                @csrf
+                <button
+                    type="submit"
+                    class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                >
+                    Registrar asistencia
+                </button>
+            </form>
+        </div>
+
+        @if ($guest->attendances->isEmpty())
+            <p class="text-sm text-gray-500">
+                No hay asistencias registradas.
+            </p>
+        @else
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="border-b bg-gray-50 text-gray-600">
+                        <tr>
+                            <th class="px-4 py-3 font-semibold">Fecha</th>
+                            <th class="px-4 py-3 font-semibold">Hora</th>
+                            <th class="px-4 py-3 font-semibold">Registrado por</th>
+                            <th class="px-4 py-3 font-semibold">Estado</th>
+                            <th class="px-4 py-3 font-semibold">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-gray-100">
+                        @foreach ($guest->attendances->sortByDesc('attended_at') as $attendance)
+                            <tr>
+                                <td class="px-4 py-3">
+                                    {{ $attendance->attended_at->format('d/m/Y') }}
+                                </td>
+
+                                <td class="px-4 py-3">
+                                    {{ $attendance->attended_at->format('H:i') }}
+                                </td>
+
+                                <td class="px-4 py-3">
+                                    {{ $attendance->user->username ?? 'No disponible' }}
+                                </td>
+
+                                <td class="px-4 py-3">
+                                    @if ($attendance->status === 'valid')
+                                        <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
+                                            Válida
+                                        </span>
+                                    @else
+                                        <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">
+                                            Cancelada
+                                        </span>
+                                    @endif
+                                </td>
+
+                                <td class="px-4 py-3">
+                                    @if ($attendance->status === 'valid')
+                                        <div class="flex flex-col gap-2">
+
+                                            <form
+                                                action="{{ route('guests.attendances.update', [$guest, $attendance]) }}"
+                                                method="POST"
+                                                class="space-y-2"
+                                            >
+                                                @csrf
+                                                @method('PATCH')
+
+                                                <input
+                                                    type="datetime-local"
+                                                    name="attended_at"
+                                                    value="{{ $attendance->attended_at->format('Y-m-d\TH:i') }}"
+                                                    max="{{ now()->format('Y-m-d\TH:i') }}"
+                                                    required
+                                                    class="w-full rounded-md border-gray-300 text-xs"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                                                >
+                                                    Corregir
+                                                </button>
+                                            </form>
+
+                                            <form
+                                                action="{{ route('guests.attendances.cancel', [$guest, $attendance]) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('¿Deseas cancelar esta asistencia?')"
+                                            >
+                                                @csrf
+                                                @method('PATCH')
+
+                                                <button
+                                                    type="submit"
+                                                    class="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-700"
+                                                >
+                                                    Cancelar
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    @else
+                                        <span class="text-xs text-gray-400">Sin acciones</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+
+        @if (session('success'))
+            <p class="mt-3 text-sm text-green-600">{{ session('success') }}</p>
+        @endif
+
+        @if (session('error'))
+            <p class="mt-3 text-sm text-red-600">{{ session('error') }}</p>
+        @endif
     </div>
 
     <div class="mb-6 rounded-xl border border-gray-200 bg-white p-6">
@@ -157,9 +349,50 @@
             Ciclos de asistencia
         </h2>
 
-        <p class="text-sm text-gray-500">
-            {{ $guest->cycles->count() }} ciclos registrados.
-        </p>
+        @forelse ($guest->cycles->sortByDesc('cycle_number') as $cycle)
+            @php
+                $total = $cycle->attendances->where('status', 'valid')->count();
+                $progress = min(($total / 90) * 100, 100);
+            @endphp
+
+            <div class="mb-5 rounded-lg border border-gray-200 p-4">
+                <div class="mb-3 flex items-center justify-between">
+                    <h3 class="font-semibold text-gray-800">
+                        Ciclo {{ $cycle->cycle_number }}
+                    </h3>
+
+                    <span class="text-sm text-gray-600">
+                        {{ $total }} / 90 asistencias
+                    </span>
+                </div>
+
+                <div class="h-3 w-full rounded-full bg-gray-200">
+                    <div
+                        class="h-3 rounded-full bg-blue-600"
+                        style="width: {{ $progress }}%"
+                    ></div>
+                </div>
+
+                <p class="mt-3 text-sm text-gray-600">
+                    @if ($cycle->status === 'active')
+                        Estado: Activo
+                    @elseif ($cycle->status === 'in_pause')
+                        Estado: En pausa
+                        @if ($cycle->pause_ends_at)
+                            — Finaliza el {{ $cycle->pause_ends_at->format('d/m/Y') }}
+                        @endif
+                    @elseif ($cycle->status === 'pending')
+                        Estado: Pendiente de reanudar
+                    @else
+                        Estado: {{ $cycle->status }}
+                    @endif
+                </p>
+            </div>
+        @empty
+            <p class="text-sm text-gray-500">
+                No hay ciclos de asistencia registrados.
+            </p>
+        @endforelse
     </div>
 
     <div class="rounded-xl border border-gray-200 bg-white p-6">

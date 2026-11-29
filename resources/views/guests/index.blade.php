@@ -207,12 +207,32 @@
                                     </td>
 
                                     <td class="px-4 py-3">
-                                        <a href="{{ route('guests.show', $guest) }}"
-                                          class="font-semibold text-refettorio hover:underline">
-                                            Ver perfil
-                                        </a>
-                                    </td>
+                                        <div class="flex flex-col items-start gap-2">
 
+                                            <a href="{{ route('guests.show', $guest) }}"
+                                                class="font-semibold text-refettorio hover:underline">
+                                                Ver perfil
+                                            </a>
+
+                                            @if ($guest->is_active)
+                                                @if ($guest->attended_today)
+                                                    <span class="text-xs font-medium text-green-700">
+                                                        Asistencia registrada hoy
+                                                    </span>
+                                                @else
+                                                    <form action="{{ route('guests.attendances.store', $guest) }}" method="POST">
+                                                        @csrf
+                                                        <button type="submit"
+                                                            class="rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white hover:bg-green-400 hover:text-black cursor-pointer">
+                                                            Registrar asistencia
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            @endif
+
+                                        </div>
+                                    </td>
+                                    
                                 </tr>
 
                             @endforeach

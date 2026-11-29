@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\UserController;
@@ -37,15 +38,19 @@ Route::middleware(['auth'])->group(function () {
             'role:Super Administrador,Administrador'
         ])->group(function () {
             Route::resource('users', UserController::class)
-                ->except(['show','destroy']);
+                ->except(['show', 'destroy']);
+
             Route::patch('/users/{user}/status', [UserController::class, 'changeStatus'])
                 ->name('users.status');
+
             Route::patch('/users/{user}/reset-password', [UserController::class, 'resetPassword'])
                 ->name('users.reset-password');
         });
-        
-        // Gestión de voluntarios: Super administrador, administrador y personal administrativo.
-        Route::middleware(['role:Super Administrador,Administrador,Personal administrativo'])->group(function () {
+
+        // Gestión de voluntarios: Super Administrador, Administrador y Personal administrativo.
+        Route::middleware([
+            'role:Super Administrador,Administrador,Personal administrativo'
+        ])->group(function () {
             Route::get('/volunteers', [VolunteerController::class, 'index'])
                 ->name('volunteers.index');
 
@@ -63,20 +68,52 @@ Route::middleware(['auth'])->group(function () {
         Route::middleware([
             'role:Super Administrador,Administrador,Personal administrativo,Consulta'
         ])->group(function () {
+
             Route::get('/guests', [GuestController::class, 'index'])
                 ->name('guests.index');
+
             Route::get('/guests/create', [GuestController::class, 'create'])
                 ->name('guests.create');
+
             Route::post('/guests', [GuestController::class, 'store'])
                 ->name('guests.store');
+
+            // Catálogo de parentescos: exclusivo del Super Administrador.
+            Route::get('/guests/kinship-types', [GuestController::class, 'kinshipTypes'])
+                ->middleware('role:Super Administrador')
+                ->name('guests.kinship-types');
+
+            Route::post('/guests/kinship-types', [GuestController::class, 'storeKinshipType'])
+                ->middleware('role:Super Administrador')
+                ->name('guests.kinship-types.store');
+
+            Route::patch('/guests/kinship-types/{kinshipType}/status', [GuestController::class, 'changeKinshipTypeStatus'])
+                ->middleware('role:Super Administrador')
+                ->name('guests.kinship-types.change-status');
+
             Route::get('/guests/{guest}', [GuestController::class, 'show'])
                 ->name('guests.show');
+
             Route::get('/guests/{guest}/edit', [GuestController::class, 'edit'])
                 ->name('guests.edit');
+
             Route::put('/guests/{guest}', [GuestController::class, 'update'])
                 ->name('guests.update');
+
             Route::patch('/guests/{guest}/status', [GuestController::class, 'changeStatus'])
                 ->name('guests.change-status');
+
+            Route::post('/guests/{guest}/relationships', [GuestController::class, 'storeRelationship'])
+                ->name('guests.relationships.store');
+            
+            Route::post('/guests/{guest}/attendances', [GuestController::class, 'storeAttendance'])
+                ->name('guests.attendances.store');
+            
+            Route::patch('/guests/{guest}/attendances/{attendance}/cancel', [GuestController::class, 'cancelAttendance'])
+                ->name('guests.attendances.cancel');
+
+            Route::patch('/guests/{guest}/attendances/{attendance}', [GuestController::class, 'updateAttendance'])
+                ->name('guests.attendances.update');
         });
 
     });
