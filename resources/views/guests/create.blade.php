@@ -101,8 +101,9 @@
                         Teléfono
                     </label>
                     <input id="phone" name="phone" type="text"
-                           value="{{ old('phone') }}" maxlength="20"
-                           class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm">
+                           value="{{ old('phone') }}" maxlength="10"
+                           class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm"
+                           placeholder="Ejemplo: 9993237865">
                 </div>
 
                 <div class="md:col-span-2">
@@ -143,8 +144,9 @@
                         Teléfono del contacto
                     </label>
                     <input id="emergency_contact_phone" name="emergency_contact_phone" type="text"
-                           value="{{ old('emergency_contact_phone') }}" maxlength="20"
-                           class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm">
+                           value="{{ old('emergency_contact_phone') }}" maxlength="10"
+                           class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm"
+                           placeholder="Ejemplo: 9993237865">
                 </div>
 
             </div>

@@ -78,17 +78,17 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/guests', [GuestController::class, 'store'])
                 ->name('guests.store');
 
-            // Catálogo de parentescos: exclusivo del Super Administrador.
+            // Catálogo de parentescos
             Route::get('/guests/kinship-types', [GuestController::class, 'kinshipTypes'])
-                ->middleware('role:Super Administrador')
+                ->middleware('role:Super Administrador,Consulta')
                 ->name('guests.kinship-types');
 
             Route::post('/guests/kinship-types', [GuestController::class, 'storeKinshipType'])
-                ->middleware('role:Super Administrador')
+                ->middleware('role:Super Administrador,Consulta')
                 ->name('guests.kinship-types.store');
 
             Route::patch('/guests/kinship-types/{kinshipType}/status', [GuestController::class, 'changeKinshipTypeStatus'])
-                ->middleware('role:Super Administrador')
+                ->middleware('role:Super Administrador,Consulta')
                 ->name('guests.kinship-types.change-status');
 
             Route::get('/guests/{guest}', [GuestController::class, 'show'])

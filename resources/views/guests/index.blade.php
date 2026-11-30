@@ -127,12 +127,23 @@
         </section>
 
         {{-- Padrón --}}
-        <a
-            href="{{ route('guests.create') }}"
-            class="mt-4 mb-4 inline-flex items-center rounded-lg bg-refettorio px-5 py-3 text-sm font-semibold text-white hover:bg-refettorio-dark transition"
-        >
-            Nuevo invitado
-        </a>
+        <div class="mt-4 mb-4 flex flex-wrap gap-3">
+            <a
+                href="{{ route('guests.create') }}"
+                class="inline-flex items-center rounded-lg bg-refettorio px-5 py-3 text-sm font-semibold text-white hover:bg-refettorio-dark transition"
+            >
+                Nuevo invitado
+            </a>
+
+            @if (auth()->user()->role && in_array(auth()->user()->role->nombre, ['Super Administrador', 'Consulta']))
+                <a
+                    href="{{ route('guests.kinship-types') }}"
+                    class="inline-flex items-center rounded-lg border border-refettorio px-5 py-3 text-sm font-semibold text-refettorio hover:bg-gray-100 transition"
+                >
+                    Administrar parentescos
+                </a>
+            @endif
+        </div>
         
         <section class="rounded-xl border border-gray-200 bg-white overflow-hidden">
 

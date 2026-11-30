@@ -42,7 +42,7 @@
 
                     <button type="submit"
                             onclick="return confirm('¿Deseas cambiar el estado de este invitado?')"
-                            class="bg-red-600 rounded-lg border border-gray-300 px-5 py-2 text-sm font-semibold text-white hover:bg-red-800 mt-4">
+                            class="bg-red-600 rounded-lg border border-gray-300 px-5 py-2 text-sm font-semibold text-white hover:bg-red-800 mt-4 cursor-pointer">
                         {{ $guest->is_active ? 'Desactivar invitado' : 'Activar invitado' }}
                     </button>
                 </form>
@@ -227,7 +227,7 @@
                 @csrf
                 <button
                     type="submit"
-                    class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                    class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 cursor-pointer"
                 >
                     Registrar asistencia
                 </button>
@@ -368,7 +368,7 @@
 
                 <div class="h-3 w-full rounded-full bg-gray-200">
                     <div
-                        class="h-3 rounded-full bg-blue-600"
+                        class="h-3 rounded-full bg-refettorio"
                         style="width: {{ $progress }}%"
                     ></div>
                 </div>
