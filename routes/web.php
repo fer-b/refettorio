@@ -5,6 +5,8 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\VolunteerController;
 use App\Http\Controllers\GuestController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdministrativeStaffController;
+use App\Http\Controllers\SocialServiceStudentController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -62,6 +64,26 @@ Route::middleware(['auth'])->group(function () {
 
             Route::get('/volunteers/history', [VolunteerController::class, 'history'])
                 ->name('volunteers.history');
+        });
+
+        // Personal administrativo: Super Administrador y Administrador.
+        Route::middleware([
+            'role:Super Administrador,Administrador'
+        ])->group(function () {
+            Route::resource('administrative-staff', AdministrativeStaffController::class)
+                ->except(['show', 'destroy'])
+                ->names('personal.administrative-staff')
+                ->parameters(['administrative-staff' => 'administrativeStaff']);
+        });
+
+        // Servicio social: Super Administrador, Administrador y Personal administrativo.
+        Route::middleware([
+            'role:Super Administrador,Administrador,Personal administrativo'
+        ])->group(function () {
+            Route::resource('social-service', SocialServiceStudentController::class)
+                ->except(['show', 'destroy'])
+                ->names('personal.social-service')
+                ->parameters(['social-service' => 'socialServiceStudent']);
         });
 
         // Gestión de invitados: acceso para los cuatro roles.
