@@ -143,6 +143,11 @@
                     Administrar parentescos
                 </a>
             @endif
+
+            <a href="{{ route('operations.incidents.index') }}"
+                class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">
+                Ver incidencias
+            </a>
         </div>
         
         <section class="rounded-xl border border-gray-200 bg-white overflow-hidden">

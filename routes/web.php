@@ -7,6 +7,8 @@ use App\Http\Controllers\GuestController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdministrativeStaffController;
 use App\Http\Controllers\SocialServiceStudentController;
+use App\Http\Controllers\GuestIncidentController;
+use App\Http\Controllers\OperationController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -136,6 +138,30 @@ Route::middleware(['auth'])->group(function () {
 
             Route::patch('/guests/{guest}/attendances/{attendance}', [GuestController::class, 'updateAttendance'])
                 ->name('guests.attendances.update');
+
+
+            //Incidentes de invitados
+
+            //Reportar un incidente para un invitado específico
+            Route::get('/guests/{guest}/incidents/create', [GuestIncidentController::class, 'create'])
+                ->name('guests.incidents.create');
+
+            Route::post('/guests/{guest}/incidents', [GuestIncidentController::class, 'store'])
+                ->name('guests.incidents.store');
+        });
+
+        //Métricas y reportes: acceso para Super admin, admin y personal administrativo.
+        Route::middleware([
+            'role:Super Administrador,Administrador,Personal administrativo'
+        ])->group(function () {
+            Route::get('/operations', [OperationController::class, 'index'])
+                ->name('operations.index');
+
+            Route::get('/operations/incidents', [GuestIncidentController::class, 'index'])
+                ->name('operations.incidents.index');
+
+            Route::get('/operations/metrics/export', [OperationController::class, 'exportMetrics'])
+                ->name('operations.metrics.export');
         });
 
     });
